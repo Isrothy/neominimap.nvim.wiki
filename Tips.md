@@ -13,9 +13,9 @@ vim.g.neominimap = {
 
 ```lua
 vim.g.neominimap = {
-    winopt = {
-        signcolumn = "yes",
-    }
+    winopt = function (opt, winid)
+        opt.signcolumn = 'yes:1'
+    end
 }
 ```
 
@@ -23,9 +23,6 @@ vim.g.neominimap = {
 
 First, in the `neominimap` configuration, set `mode = "sign"` for the handlers
 that you want to display in the sign column.
-
-Set `statuscolumn` to `%!v:lua.StatusCol()` so that
-statuscol will render the status column.
 
 For example:
 
@@ -43,13 +40,6 @@ vim.g.neominimap = {
         enabled = true,
         mode = "sign",
     },
-    winopt = function(winid)
-        local ok, _ = pcall(require, "statuscol") -- Make sure statuscol is installed
-        local stc = ok and "%!v:lua.StatusCol()" or ""
-        return {
-            stc = stc,
-        }
-    end,
 }
 ```
 
@@ -152,6 +142,7 @@ vim.g.neominimap = {
     win_filter = function(bufnr)
         return vim.g.neominimap_is_in_search
     end,
+    layout = "float",
     search = {
         enabled = true,
         mode = "line",
