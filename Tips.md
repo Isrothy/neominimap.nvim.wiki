@@ -43,9 +43,30 @@ vim.g.neominimap = {
 }
 ```
 
-Next, declare these two auxiliary functions:
+Next, define a wrapper function to safely invoke `StatusCol`.
 
-``` lua
+```lua
+_G.MyStatusCol = function()
+    local ok = require("statuscol") --- Make sure statuscol is installed and loaded.
+    if ok then
+        return _G.StatusCol()
+    else
+        return ""
+    end
+end
+
+vim.g.neominimap = {
+    winopt = function(wo)
+        wo.statuscolumn = "%!v:lua.MyStatusCol()"
+    end
+}
+```
+
+Finally, filter out segments for normal buffers and minimap buffers.
+
+Here is an example:
+
+```lua
 local function is_neominimap(arg)
     return vim.bo[arg.buf].filetype == "neominimap"
 end
@@ -54,14 +75,7 @@ local function is_not_neominimap(arg)
     return not is_neominimap(arg)
 end
 
-```
-
-Finally, use these functions to filter out segments
-for normal buffers and minimap buffers.
-Here is an example:
-
-```lua
-{
+return {
     "luukvbaal/statuscol.nvim",
     opts = function()
         local builtin = require("statuscol.builtin")
