@@ -9,6 +9,18 @@ vim.g.neominimap = {
 }
 ```
 
+### Show minimap only for current window
+
+```lua
+vim.g.neominimap = {
+    layout = "float",
+    win_filter = function(winid)
+        return winid == vim.api.nvim_get_current_win()
+    end,
+}
+
+```
+
 ### Always show signcolumn
 
 ```lua
