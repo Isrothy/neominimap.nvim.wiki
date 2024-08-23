@@ -47,7 +47,7 @@ Next, define a wrapper function to safely invoke `StatusCol`.
 
 ```lua
 _G.MyStatusCol = function()
-    local ok = require("statuscol") --- Make sure statuscol is installed and loaded.
+    local ok, _ = pcall(require, "statuscol") -- Make sure statuscol is installed and loaded.
     if ok then
         return _G.StatusCol()
     else
