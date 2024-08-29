@@ -12,6 +12,17 @@ vim.g.neominimap = {
 ### Show minimap only for current window
 
 ```lua
+-- Refresh all windows in current tab when focus switched
+
+vim.api.nvim_create_autocmd("WinEnter", {
+    group = vim.api.nvim_create_augroup("minimap", { clear = true }),
+    pattern = "*",
+    callback = function()
+        require("neominimap").tabRefresh({}, {})
+    end,
+})
+
+
 vim.g.neominimap = {
     layout = "float",
     win_filter = function(winid)
