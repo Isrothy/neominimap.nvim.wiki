@@ -5,15 +5,23 @@ This page guides you on how to add customized handlers to the Neominimap plugin.
 
 A handler is defined by the Neominimap.Map.Handler class, which includes several fields:
 
-- name: A string that identifies the handler.
-- mode: Defines how the annotations are displayed (icon, sign, background highlight...).
-- namespace: Either an integer or string representing the namespace in which the handler operates.
-- autocmds: A list of autocommands that trigger the handler’s behavior. Each autocmd includes:
-    - event: The Vim event(s) that trigger the autocmd.
-    - opts: Optional settings for the autocmd, including a callback function that applies the handler.
+- **name**: A string that identifies the handler.
+- **mode**: Defines how the annotations are displayed (icon, sign, background highlight...).
+- **namespace**: Either an integer or string representing the namespace in which the handler operates.
+- **autocmds**: A list of autocommands that trigger the handler’s behavior. Each autocmd includes:
+    - **event**: The Vim event(s) that trigger the autocmd.
+    - **opts**: Optional settings for the autocmd, including a callback function that applies the handler.
             Note that the callback function takes an additional argument called `apply`. This function is for applying the handler to a specific buffer. See the following example.
-- init: A function that initializes the handler.
-- get_annotations: A function that retrieves a list of annotations for a given buffer.
+- **init**: A function that initializes the handler.
+- **get_annotations**: A function that retrieves a list of annotations for a given buffer.
+
+the `get_annotations` function returns a list of annotations, each defined by the `Neominimap.Map.Handler.Annotation` type. This type includes the following fields:
+- **lnum**: The starting line number (1-based index).
+- **end_lnum**: The ending line number (1-based index).
+- **id**: A unique identifier for the annotation within a single handler.
+- **priority**: The priority level for displaying the annotation.
+- **icon**: (Optional) An icon associated with the annotation. Useful when `mode` is `icon`.
+- **highlight**: The highlight group for rendering the annotation.
 
 ## Example Handler
 
@@ -75,7 +83,7 @@ local extmark_handler = {
             TEST = "⏲ ",
         }
         local id = { FIX = 1, TODO = 2, HACK = 3, WARN = 4, PERF = 5, NOTE = 6, TEST = 7 }
-        local annotations = vim.tbl_map(function(extmark) ---@param extmark vim.api.keyset.get_extmark_item
+        return vim.tbl_map(function(extmark) ---@param extmark vim.api.keyset.get_extmark_item
             local detail = extmark[4] ---@type vim.api.keyset.extmark_details
             local group = detail.hl_group ---@type string
             local kind = string.sub(group, 7)
@@ -90,10 +98,15 @@ local extmark_handler = {
                 priority = detail.priority,
             }
         end, extmarks)
-
-        return annotations
     end,
 }
+
+vim.g.neominimap = {
+    handlers = {
+        extmark_handler,
+    }
+}
+
 ```
 Here is an overview
 
