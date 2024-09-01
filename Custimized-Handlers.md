@@ -93,7 +93,7 @@ local extmark_handler = {
                 lnum = extmark[2],
                 end_lnum = extmark[2],
                 id = id[kind],
-                highlight = "TodoFg" .. kind,
+                highlight = "TodoFg" .. kind, --- You can customize the highlight here.
                 icon = icon,
                 priority = detail.priority,
             }
@@ -112,4 +112,5 @@ Here is an overview
 
 ![overview](https://github.com/user-attachments/assets/caaf8528-b50e-4af7-aa50-2f544af2754e)
 
+For more exapmles, checkout the built-in handlers in source code.
 
