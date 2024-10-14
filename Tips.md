@@ -72,6 +72,10 @@ Next, define a wrapper function to safely invoke `StatusCol`.
 _G.MyStatusCol = function()
     local ok, _ = pcall(require, "statuscol") -- Make sure statuscol is installed and loaded.
     if ok then
+        --  For latest
+        -- return statuscol.get_statuscol_string()
+
+        -- For version 0.10
         return _G.StatusCol()
     else
         return ""
