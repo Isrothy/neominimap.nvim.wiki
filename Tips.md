@@ -1,6 +1,7 @@
 ### Disable minimap for large file
 
 ```lua
+-- Either use https://github.com/folke/snacks.nvim or use the following code snippets. 
 vim.g.neominimap = {
     buf_filter = function(bufnr)
         local line_count = vim.api.nvim_buf_line_count(bufnr)
