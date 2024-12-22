@@ -25,6 +25,7 @@ the `get_annotations` function returns a list of annotations, each defined by th
 
 ## Example Handler
 
+### Todo Comments
 Here’s an example of a handler that integrates with [todo-comments.nvim](https://github.com/folke/todo-comments.nvim):
 
 ```lua
@@ -114,3 +115,119 @@ Here is an overview
 
 For more exapmles, checkout the built-in handlers in source code.
 
+### Occurrences of the Word Under the Cursor
+
+Thanks to [@TonyMiri](https://github.com/TonyMiri)
+
+```lua
+local word_highlights = {}
+
+---@type Neominimap.Map.Handler
+local word_handler = {
+  name = "Word Highlights",
+  mode = "line",
+  namespace = vim.api.nvim_create_namespace("neominimap_word"),
+
+  init = function()
+    -- Set up highlight groups
+    local base_color = "#404040" -- Default fallback color
+    local current_color = "#906060" -- Brighter color for current word
+
+    local hl = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false })
+    if hl.bg then
+      base_color = string.format("#%06x", hl.bg)
+      -- Make current highlight 30% brighter
+      local r = bit.rshift(bit.band(hl.bg, 0xFF0000), 16)
+      local g = bit.rshift(bit.band(hl.bg, 0xFF00), 8)
+      local b = bit.band(hl.bg, 0xFF)
+      r = math.min(255, r + math.floor(r * 0.3))
+      g = math.min(255, g + math.floor(g * 0.3))
+      b = math.min(255, b + math.floor(b * 0.3))
+      current_color = string.format("#%02x%02x%02x", r, g, b)
+    end
+
+    -- Regular word highlights
+    vim.api.nvim_set_hl(0, "NeominimapWordLine", { bg = base_color, default = true })
+    vim.api.nvim_set_hl(0, "NeominimapWordSign", { fg = base_color, default = true })
+    vim.api.nvim_set_hl(0, "NeominimapWordIcon", { fg = base_color, default = true })
+
+    -- Current word highlights
+    vim.api.nvim_set_hl(0, "NeominimapCurrentWordLine", { bg = current_color, default = true })
+    vim.api.nvim_set_hl(0, "NeominimapCurrentWordSign", { fg = current_color, default = true })
+    vim.api.nvim_set_hl(0, "NeominimapCurrentWordIcon", { fg = current_color, default = true })
+  end,
+
+  autocmds = {
+    {
+      event = { "CursorHold", "CursorHoldI" },
+      opts = {
+        desc = "Update word highlights when cursor moves",
+        callback = function(apply)
+          local winid = vim.api.nvim_get_current_win()
+          if not winid or not vim.api.nvim_win_is_valid(winid) then
+            return
+          end
+
+          local bufnr = vim.api.nvim_win_get_buf(winid)
+          vim.schedule(function()
+            if bufnr and vim.api.nvim_buf_is_valid(bufnr) then
+              -- Cache current word and its positions
+              local word = vim.fn.expand("<cword>")
+              if word and word ~= "" then
+                local key = bufnr .. word
+                if
+                  not word_highlights[key]
+                  or word_highlights[key].tick ~= vim.b[bufnr].changedtick
+                then
+                  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, true)
+                  local positions = {}
+                  for lnum, line in ipairs(lines) do
+                    if line:find(word, 1, true) then
+                      table.insert(positions, lnum)
+                    end
+                  end
+                  word_highlights[key] = {
+                    positions = positions,
+                    tick = vim.b[bufnr].changedtick,
+                  }
+                end
+              end
+              apply(bufnr)
+            end
+          end)
+        end,
+      },
+    },
+  },
+
+  get_annotations = function(bufnr)
+    local word = vim.fn.expand("<cword>")
+    if not word or word == "" then
+      return {}
+    end
+
+    local key = bufnr .. word
+    local cached = word_highlights[key]
+    if not cached then
+      return {}
+    end
+
+    -- Get current cursor position
+    local current_line = vim.api.nvim_win_get_cursor(0)[1]
+
+    local annotations = {}
+    for _, lnum in ipairs(cached.positions) do
+      table.insert(annotations, {
+        lnum = lnum,
+        end_lnum = lnum,
+        priority = 25, -- Between search (20) and diagnostics (70-100)
+        id = 1,
+        highlight = (lnum == current_line) and "NeominimapCurrentWordLine" or "NeominimapWordLine",
+      })
+    end
+
+    return annotations
+  end,
+}
+
+```
