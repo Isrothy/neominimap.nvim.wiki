@@ -1,4 +1,4 @@
-This page describes how neominimap integrates with other plugins.
+This page describes how to integrate neominimap with other plugins.
 
 ## Integrating with [statuscol](https://github.com/luukvbaal/statuscol.nvim)
 
