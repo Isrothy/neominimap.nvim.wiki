@@ -1,4 +1,4 @@
-### Disable minimap for large file
+## Disable minimap for large file
 
 ```lua
 -- Either use https://github.com/folke/snacks.nvim or use the following code snippets. 
@@ -10,7 +10,7 @@ vim.g.neominimap = {
 }
 ```
 
-### Show minimap only for current window
+## Show minimap only for current window
 
 ```lua
 -- Refresh all windows in current tab when focus switched
@@ -33,7 +33,7 @@ vim.g.neominimap = {
 
 ```
 
-### Always show signcolumn
+## Always show signcolumn
 
 ```lua
 vim.g.neominimap = {
