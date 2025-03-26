@@ -115,7 +115,7 @@ return {
 ```
 
 
-### Disable minimap on start screen
+## Disable minimap on start screen
 
 ```lua
 local is_float_window = function(winid)
