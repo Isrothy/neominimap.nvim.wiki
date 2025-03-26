@@ -153,9 +153,9 @@ vim.api.nvim_create_autocmd("User", {
       get = function() return require("neominimap").enabled() end,    
       set = function(state)                                           
         if state then                                                          
-          require("neominimap").enable({}, {})                        
+          require("neominimap").on({}, {})                        
         else                                                                   
-          require("neominimap").disable({}, {})                       
+          require("neominimap").off({}, {})                       
         end                                                                    
       end,                                                                     
     }):map("<LEADER>mm")                                                 
