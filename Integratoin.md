@@ -145,66 +145,66 @@ vim.g.neominimap = {
 Create the following autocmd
 
 ```lua
-vim.api.nvim_create_autocmd("User", {                             
-  pattern = "VeryLazy",                                                        
-  callback = function()                                                        
-    Snacks.toggle({                                                            
-      name = "minimap",                                                        
-      get = function() return require("neominimap").enabled() end,    
-      set = function(state)                                           
-        if state then                                                          
-          require("neominimap").on({}, {})                        
-        else                                                                   
-          require("neominimap").off({}, {})                       
-        end                                                                    
-      end,                                                                     
-    }):map("<LEADER>mm")                                                 
-    Snacks.toggle({                                                            
-      name = "minimap for buffer",                                             
-      get = function() return require("neominimap").bufEnabled() end, 
-      set = function(state)                                           
-        if state then                                                          
-          require("neominimap").bufOn({}, {})                         
-        else                                                                   
-          require("neominimap").bufOff({}, {})                        
-        end                                                                    
-      end,                                                                     
-    }):map("<LEADER>mb")                                                 
-    Snacks.toggle({                                                            
-      name = "minimap for window",                                             
-      get = function() return require("neominimap").winEnabled() end, 
-      set = function(state)                                           
-        if state then                                                          
-          require("neominimap").winOn({}, {})                         
-        else                                                                   
-          require("neominimap").winOff({}, {})                        
-        end                                                                    
-      end,                                                                     
-    }):map("<LEADER>mw")                                                 
-    Snacks.toggle({                                                            
-      name = "minimap for tabpage",                                            
-      get = function() return require("neominimap").tabEnabled() end, 
-      set = function(state)                                           
-        if state then                                                          
-          require("neominimap").tabOn({}, {})                         
-        else                                                                   
-          require("neominimap").tabOff({}, {})                        
-        end                                                                    
-      end,                                                                     
-    }):map("<LEADER>mt")                                                 
-    Snacks.toggle({                                                            
-      name = "focus",                                                          
-      get = function() return vim.bo.ft == "neominimap" end,                   
-      set = function(state)                                           
-        if state then                                                          
-          require("neominimap").focus({}, {})                         
-        else                                                                   
-          require("neominimap").unfocus({}, {})                       
-        end                                                                    
-      end,                                                                     
-    }):map("<LEADER>mf")                                                 
-  end,                                                                         
-})                                                                             
-
+vim.api.nvim_create_autocmd("User", {
+  pattern = "VeryLazy",
+  group = vim.api.nvim_create_augroup("setup_neominimap", { clear = true }),
+  callback = function()
+    Snacks.toggle({
+      name = "minimap",
+      get = function() return require("neominimap.api").enabled() end,
+      set = function(state)
+        if state then
+          require("neominimap.api").enable()
+        else
+          require("neominimap.api").disable()
+        end
+      end,
+    }):map("<LEADER>mm")
+    Snacks.toggle({
+      name = "minimap for buffer",
+      get = function() return require("neominimap.api").buf.enabled() end,
+      set = function(state)
+        if state then
+          require("neominimap.api").buf.enable()
+        else
+          require("neominimap.api").buf.disable()
+        end
+      end,
+    }):map("<LEADER>mb")
+    Snacks.toggle({
+      name = "minimap for window",
+      get = function() return require("neominimap.api").win.enabled() end,
+      set = function(state)
+        if state then
+          require("neominimap.api").win.enable()
+        else
+          require("neominimap.api").win.disable()
+        end
+      end,
+    }):map("<LEADER>mw")
+    Snacks.toggle({
+      name = "minimap for tabpage",
+      get = function() return require("neominimap.api").tab.enabled() end,
+      set = function(state)
+        if state then
+          require("neominimap.api").tab.enable()
+        else
+          require("neominimap.api").tab.disable()
+        end
+      end,
+    }):map("<LEADER>mt")
+    Snacks.toggle({
+      name = "focus",
+      get = function() return vim.bo.ft == "neominimap" end,
+      set = function(state)
+        if state then
+          require("neominimap.api").focus.enable()
+        else
+          require("neominimap.api").focus.disable()
+        end
+      end,
+    }):map("<LEADER>mf")
+  end,
+})                                              
 ```
 
